@@ -1,0 +1,676 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="A playable deep-sea ecology observation game prototype for aquariums, science centres and public-education courses."
+    />
+    <title>Abyssal Descent | Deep-Sea Ecology Observation Mission</title>
+  <link rel="stylesheet" href="styles.css?v=20260820-1" />
+  </head>
+  <body>
+    <main class="experience-shell" aria-label="Abyssal Descent playable prototype">
+      <canvas id="world" aria-hidden="true"></canvas>
+      <canvas id="xrCanvas" aria-hidden="true"></canvas>
+      <div class="grain" aria-hidden="true"></div>
+      <div class="vignette" aria-hidden="true"></div>
+
+      <header class="topbar">
+        <div class="brand-lockup">
+          <p class="eyebrow">OCEAN EDUCATION DIGITAL EXPERIENCE / 10-MINUTE MISSION</p>
+          <h1 id="brandTitle">ABYSSAL<br /><span>DESCENT</span></h1>
+        </div>
+        <div class="topbar-actions">
+          <label class="language-control" for="languageSelect">
+            <span>LANGUAGE</span>
+            <select id="languageSelect" aria-label="Select language">
+              <option value="en" selected>English</option>
+              <option value="zh-CN">简体中文</option>
+            </select>
+          </label>
+          <button class="icon-button mode-button" id="experienceModeButton" type="button" aria-pressed="false">RESEARCH MODE</button>
+          <button class="icon-button vr-button" id="vrButton" type="button" aria-pressed="false">
+            ENTER VR
+          </button>
+          <button class="icon-button wearable-system-button" id="wearableSystemButton" type="button">
+            WEARABLE SYSTEM
+          </button>
+          <button class="icon-button ocean-education-button" id="oceanEducationButton" type="button">
+            OCEAN ACTION
+          </button>
+          <button class="icon-button device-button" id="deviceBridgeButton" type="button" aria-pressed="false">
+            WEARABLE LINK
+          </button>
+          <button class="icon-button" id="soundButton" type="button" aria-pressed="true">
+            <span aria-hidden="true">◉</span> 声音开启
+          </button>
+          <button class="icon-button" id="intensityButton" type="button" aria-pressed="false">
+            降低强度
+          </button>
+          <button class="icon-button exit" id="exitButton" type="button">结束任务</button>
+        </div>
+      </header>
+
+      <section class="mission-panel panel" aria-label="任务信息">
+        <p class="panel-label" id="stageNumber">任务 01 / 水面入舱</p>
+        <h2 id="stageTitle">观察艇已准备就绪。</h2>
+        <p id="objectiveText">缓慢下潜，开始记录这片尚未被看见的生态。</p>
+        <div class="mission-rule"></div>
+        <p class="status-line" id="statusText">系统待命 · 你可以随时调节或结束任务</p>
+      </section>
+
+      <aside class="telemetry panel" aria-label="潜航器状态">
+        <div class="depth-readout">
+          <span>深度</span>
+          <strong><span id="depthValue">0000</span><small>M</small></strong>
+        </div>
+        <div class="telemetry-item">
+          <div class="telemetry-label"><span>环境压力</span><span id="pressureText">01.0 BAR</span></div>
+          <div class="meter"><i id="pressureMeter"></i></div>
+        </div>
+        <aside class="pressure-safety-note" id="pressureSafetyNote" aria-label="压力安全说明">
+          <span id="pressureSafetyLabel">安全说明</span>
+          <p id="pressureSafetyText">该数值表示潜航器外部的模拟环境压力。乘员位于耐压舱内；触觉提示仅传达深度变化，不模拟真实水压。</p>
+        </aside>
+        <div class="telemetry-item">
+          <div class="telemetry-label"><span>方向感</span><span id="orientationText">稳定</span></div>
+          <div class="meter orientation"><i id="orientationMeter"></i></div>
+        </div>
+        <button id="stabilizeButton" class="stabilize-button" type="button" aria-pressed="false">
+          <span>长按</span> 校准方向 <small>SHIFT</small>
+        </button>
+        <div class="zone-readout" aria-live="polite">
+          <span>当前生境</span>
+          <b id="zoneName">日光层 / 0–200m</b>
+          <p id="zoneAnimal">鲸鲨 · 蝠鲼 · 绿海龟 · 礁鱼群</p>
+          <div class="species-guide">
+            <div class="exhibit-stop-heading">
+              <span id="exhibitStopLabel">EXHIBIT STOP</span>
+              <b id="exhibitStopValue">01 / 04</b>
+            </div>
+            <strong class="exhibit-stop-name" id="exhibitStopName">SUNLIT GALLERY</strong>
+            <div class="exhibit-route-dots" id="exhibitRouteDots" aria-label="Aquarium exhibit route progress">
+              <i class="active"></i><i></i><i></i><i></i>
+            </div>
+            <div class="species-guide-heading"><span id="zoneSpeciesLabel">本层生物导览</span><b id="zoneSpeciesCount">08</b></div>
+            <ul id="zoneSpecies" class="zone-species" aria-live="polite"></ul>
+            <div class="science-dossier" aria-live="polite">
+              <p><span id="adaptationLabel">ADAPTATION</span><b id="zoneAdaptation"></b></p>
+              <p><span id="evidenceLabel">HOW WE KNOW</span><b id="zoneEvidence"></b></p>
+            </div>
+            <button class="field-guide-button" id="openSpeciesCardButton" type="button">OPEN SPECIES DOSSIER <span>↗</span></button>
+          </div>
+          <small id="zoneCue">蓝绿光束 · 海面涌流 · 温和的气泡声</small>
+        </div>
+        <p class="safety-copy">可随时降低感官强度或结束任务。</p>
+      </aside>
+
+      <aside class="field-log panel" aria-label="生境观察日志">
+        <div class="field-log-heading">
+          <p class="panel-label">生境观察日志</p>
+          <span id="discoveryCount">00 / 04</span>
+        </div>
+        <p class="field-log-copy">声呐不是得分工具；下潜穿过四段生境，逐步记录代表性的生命线索。</p>
+        <ul id="discoveryList" class="discovery-list" aria-live="polite"></ul>
+      </aside>
+
+      <section class="stack-lab panel" id="stackLab" aria-label="潜航器模块控制台">
+        <div class="stack-lab-heading">
+          <div>
+            <p class="panel-label">潜航器模块控制台</p>
+            <p class="stack-copy" id="stackHint">将模块拖到发光插槽，或先点击模块再点击插槽。每个模块都会改变观察艇的感知与行动方式。</p>
+          </div>
+          <button class="deck-button" id="deckToggle" type="button" aria-expanded="true">收起模块</button>
+        </div>
+        <div class="stack-board" id="stackBoard" aria-label="Equipment stack targets">
+          <div class="stack-target diver-target" data-target="diver" tabindex="0">
+            <span class="target-mark" aria-hidden="true">◉</span>
+            <b>潜航器</b>
+            <small id="diverStackLabel">稳定航行姿态</small>
+          </div>
+          <div class="stack-target sonar-target" data-target="sonar" tabindex="0">
+            <span class="target-mark" aria-hidden="true">⌁</span>
+            <b>声呐舱</b>
+            <small id="sonarStackLabel">等待声呐模块</small>
+          </div>
+          <div class="stack-target habitat-target" data-target="habitat" tabindex="0">
+            <span class="target-mark" aria-hidden="true">✦</span>
+            <b>生态观察舱</b>
+            <small id="habitatStackLabel">先观察，再决定</small>
+          </div>
+        </div>
+        <div class="card-hand" id="cardHand" aria-label="Available field cards"></div>
+        <p class="card-reading" id="cardReading" aria-live="polite">模块安装让航行、声音、可见度与生态观察彼此关联。</p>
+      </section>
+
+      <section class="sonar-area" aria-label="声呐与航行控制">
+        <button id="scanButton" class="scan-control" type="button">
+          <span class="scan-rings" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span>声呐<br /><b>扫描</b></span>
+          <small>SPACE</small>
+        </button>
+        <p class="control-hint"><kbd>W</kbd><kbd>↓</kbd> 下潜 &nbsp; <kbd>S</kbd><kbd>↑</kbd> 上浮 &nbsp; <kbd>SPACE</kbd> 扫描 &nbsp; <kbd>SHIFT</kbd> 校准</p>
+      </section>
+
+      <section class="depth-track" aria-label="下潜进度">
+        <div class="track-labels"><span>0M</span><span>200M</span><span>600M</span><span>1000M</span><span>1120M</span></div>
+        <div class="track-line"><i id="depthMarker"></i></div>
+        <p id="depthCaption">水面 / 你的身体仍熟悉空气中的方向感</p>
+        <aside class="ocean-depth-context" id="oceanDepthContext" aria-label="完整海洋深度分层">
+          <span id="oceanDepthContextLabel">完整海洋分层 · 路线以外仍有未探索区域</span>
+          <p id="oceanDepthContextText">本次体验止于 1120 m；这不是载人潜航技术或海洋深度的终点。</p>
+          <ul id="oceanDepthZones">
+            <li>日光层 0–200 m</li><li>暮光层 200–1000 m</li><li>午夜层 1000–4000 m</li><li>深渊层 4000–6000 m</li><li>超深渊层 &gt;6000 m</li>
+          </ul>
+        </aside>
+      </section>
+
+      <div class="event-toast" id="eventToast" role="status" aria-live="polite">
+        <p class="panel-label" id="eventKicker">任务提示</p>
+        <p id="eventText">下方出现微弱的路线标记。</p>
+      </div>
+
+      <button class="education-sensor panel" id="educationSensorButton" type="button" aria-controls="oceanEducationScreen">
+        <span id="educationSensorKicker">ACIDIFICATION MONITOR / EDUCATION SIMULATION</span>
+        <b id="educationSensorMetric">ATMOSPHERIC CO₂ ENTERS AT THE SEA SURFACE</b>
+        <small id="educationSensorAction">VIEW pH + CARBONATE CHANGE <i aria-hidden="true">→</i></small>
+      </button>
+
+      <section class="cleanup-game" id="cleanupGame" aria-labelledby="cleanupHudTitle">
+        <div class="cleanup-hud panel">
+          <div class="cleanup-hud-main">
+            <div>
+              <p class="panel-label" id="cleanupHudTitle">PLASTIC PATROL / EXPLORER MODE</p>
+              <p id="cleanupHint">Spot the glowing plastic, then select it to collect points.</p>
+            </div>
+            <div class="cleanup-score" aria-live="polite">
+              <span><b id="cleanupCount">00 / 08</b><small id="cleanupCountLabel">COLLECTED</small></span>
+              <span><b id="cleanupScore">000</b><small id="cleanupScoreLabel">POINTS</small></span>
+            </div>
+          </div>
+          <div class="cleanup-steps" id="cleanupSteps" aria-label="Plastic collection steps">
+            <span><b>1</b><small id="cleanupStepFind">SPOT GLOWING PLASTIC</small></span>
+            <span><b>2</b><small id="cleanupStepCollect">SELECT TO COLLECT</small></span>
+            <span><b>3</b><small id="cleanupStepScore">EARN POINTS</small></span>
+          </div>
+          <div class="cleanup-reward-meter">
+            <div class="cleanup-reward-heading">
+              <strong id="cleanupRewardPrompt">80 POINTS UNLOCKS VENUE SOUVENIR ELIGIBILITY*</strong>
+              <span id="cleanupRewardProgressText">0 / 80</span>
+            </div>
+            <div class="cleanup-progress-track" id="cleanupRewardProgress" role="progressbar" aria-valuemin="0" aria-valuemax="80" aria-valuenow="0">
+              <i id="cleanupProgressFill"></i>
+            </div>
+            <small id="cleanupVenueNote">*Participating venues only; staff verification and stock apply. This prototype does not issue real rewards.</small>
+          </div>
+        </div>
+        <div class="cleanup-object-layer" id="cleanupObjects" aria-label="Collectible plastic items"></div>
+      </section>
+
+      <section class="vr-preview-screen hidden" id="vrPreviewScreen" role="dialog" aria-modal="true" aria-labelledby="vrPreviewTitle">
+        <div class="vr-preview-shell">
+          <header class="vr-preview-header">
+            <div>
+              <p class="panel-label" id="vrPreviewKicker">HEADSET MIRROR / DESKTOP PREVIEW</p>
+              <h2 id="vrPreviewTitle">Experience the first-person descent before entering a headset.</h2>
+            </div>
+            <button class="preview-close" id="vrPreviewClose" type="button" aria-label="Close VR preview">×</button>
+          </header>
+          <div class="vr-preview-layout">
+            <div class="vr-preview-viewport" id="vrPreviewViewport">
+              <canvas id="vrPreviewCanvas" aria-label="Interactive desktop preview of the VR descent"></canvas>
+              <div class="preview-hud preview-hud-top">
+                <span id="previewModeLabel">DESKTOP MIRROR · MONOCULAR</span>
+                <b><span id="previewDepthValue">0000</span>M</b>
+              </div>
+              <div class="preview-crosshair" aria-hidden="true"><i></i><i></i></div>
+              <div class="preview-hud preview-hud-bottom">
+                <span id="previewZoneName">SUNLIGHT ZONE / 0–200M</span>
+                <span id="previewAnimalName">WHALE SHARK · MANTA RAY · GREEN TURTLE</span>
+              </div>
+            </div>
+            <aside class="vr-preview-console">
+              <div class="preview-status-row"><span id="previewHeadsetLabel">HEADSET</span><b id="previewHeadsetStatus">NOT CONNECTED · PREVIEW ACTIVE</b></div>
+              <div class="preview-status-row"><span id="previewTrackingLabel">VIEW</span><b id="previewTrackingStatus">MOVE POINTER TO SIMULATE HEAD LOOK</b></div>
+              <div class="preview-status-row"><span id="previewControllerLabel">CONTROLLER</span><b id="previewControllerStatus">TRIGGER: SONAR · STICK: VERTICAL MOVE</b></div>
+              <div class="preview-status-row"><span id="previewHapticLabel">TACTILE CUE</span><b id="previewHapticStatus">SHORT OPTIONAL PULSES · NO PHYSICAL PRESSURE</b></div>
+              <label class="preview-depth-control" for="previewDepthSlider">
+                <span id="previewDepthLabel">PREVIEW DEPTH</span>
+                <input id="previewDepthSlider" type="range" min="0" max="1120" value="0" step="10" />
+              </label>
+              <button class="preview-action" id="previewSonarButton" type="button">PULSE SONAR <span>SPACE / TRIGGER</span></button>
+              <button class="preview-action secondary" id="previewEnterXRButton" type="button">HEADSET UNAVAILABLE</button>
+              <p class="preview-disclaimer" id="previewDisclaimer">This window is a desktop mirror preview. A compatible headset renders separate stereoscopic views with tracked head movement.</p>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <section class="wearable-system-screen hidden" id="wearableSystemScreen" role="dialog" aria-modal="true" aria-labelledby="wearableSystemTitle">
+        <article class="wearable-system-shell">
+          <header class="wearable-system-header">
+            <div>
+              <p class="panel-label" data-wearable-copy="kicker">FULL-BODY HAPTIC SYSTEM / DESIGN SPECIFICATION</p>
+              <h2 id="wearableSystemTitle" data-wearable-copy="title">Making the pressure, direction and effort of descent physically legible.</h2>
+              <p data-wearable-copy="intro">A modular garment concept that translates depth, current and interaction events into bounded mechanical and vibrotactile cues across the body.</p>
+            </div>
+            <div class="wearable-header-actions">
+              <span class="concept-status"><i></i><b data-wearable-copy="statusShort">CONCEPTUAL GARMENT</b></span>
+              <button class="preview-close" id="wearableSystemClose" type="button" aria-label="Close wearable system">×</button>
+            </div>
+          </header>
+
+          <nav class="wearable-tabs" id="wearableTabs" aria-label="Wearable system sections">
+            <button class="active" type="button" data-wearable-tab-target="body" data-wearable-copy="tabBody">01 · BODY MAP</button>
+            <button type="button" data-wearable-tab-target="lab" data-wearable-copy="tabLab">02 · FEEDBACK LAB</button>
+            <button type="button" data-wearable-tab-target="architecture" data-wearable-copy="tabArchitecture">03 · HOW IT WORKS</button>
+            <button type="button" data-wearable-tab-target="deployment" data-wearable-copy="tabDeployment">04 · PROGRESS & SAFETY</button>
+          </nav>
+
+          <div class="wearable-system-content">
+            <section class="wearable-tab-panel" data-wearable-panel="body">
+              <div class="wearable-status-grid" aria-label="Prototype status">
+                <article class="status-card implemented">
+                  <span>01</span>
+                  <div><b data-wearable-copy="statusDigitalTitle">DIGITAL CONTROL LAYER</b><p data-wearable-copy="statusDigitalText">Implemented: WebXR interaction, depth and habitat telemetry, event cues, reduced-intensity control and Web Serial bridge.</p></div>
+                </article>
+                <article class="status-card specified">
+                  <span>02</span>
+                  <div><b data-wearable-copy="statusGarmentTitle">WEARABLE DESIGN LAYER</b><p data-wearable-copy="statusGarmentText">Specified here: actuator zones, feedback grammar, signal flow, calibration and fail-safe requirements.</p></div>
+                </article>
+                <article class="status-card untested">
+                  <span>03</span>
+                  <div><b data-wearable-copy="statusEvidenceTitle">PHYSICAL EVIDENCE</b><p data-wearable-copy="statusEvidenceText">Not yet fabricated or user-tested: force ranges, comfort, sizing, durability and experiential outcomes remain future work.</p></div>
+                </article>
+              </div>
+
+              <div class="wearable-body-layout">
+                <section class="wearable-figure-panel" aria-labelledby="bodyMapHeading">
+                  <div class="wearable-section-heading">
+                    <div><p class="panel-label" data-wearable-copy="bodyKicker">ACTUATION ZONES</p><h3 id="bodyMapHeading" data-wearable-copy="bodyTitle">One suit, six independently controllable body regions</h3></div>
+                    <p data-wearable-copy="bodyHint">Select a numbered region to inspect its actuator, cue and safety role.</p>
+                  </div>
+                  <div class="wearable-figure-wrap">
+                    <svg class="wearable-figure" viewBox="0 0 640 690" role="img" aria-labelledby="wearableFigureTitle wearableFigureDescription">
+                      <title id="wearableFigureTitle">Front and back body maps of the proposed wearable system</title>
+                      <desc id="wearableFigureDescription">Highlighted regions show shoulder, torso, arm, hand, back and leg feedback modules.</desc>
+                      <defs>
+                        <linearGradient id="bodyFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#174a62"/><stop offset="1" stop-color="#071d36"/></linearGradient>
+                        <filter id="zoneGlow"><feGaussianBlur stdDeviation="6" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+                      </defs>
+                      <g class="body-outline front-figure">
+                        <circle cx="175" cy="68" r="35"/><path d="M157 101h36l8 26c24 6 44 17 57 34l-24 151c-4 24-18 40-36 48l-5 74 27 207h-47l-38-173-37 173H71l26-207-5-74c-18-8-32-24-36-48L32 161c13-17 33-28 57-34l8-26h36z"/>
+                        <path class="limb-line" d="M91 146 57 333 72 433M259 146l34 187-15 100M124 352l-5 87M226 352l5 87"/>
+                      </g>
+                      <g class="body-outline back-figure">
+                        <circle cx="465" cy="68" r="35"/><path d="M447 101h36l8 26c24 6 44 17 57 34l-24 151c-4 24-18 40-36 48l-5 74 27 207h-47l-38-173-37 173h-47l27-207-5-74c-18-8-32-24-36-48l-24-151c13-17 33-28 57-34l8-26h36z"/>
+                        <path class="limb-line" d="M381 146 347 333l15 100M549 146l34 187-15 100M414 352l-5 87M516 352l5 87"/>
+                      </g>
+                      <g class="zone-shape" data-zone-visual="shoulders"><path d="M89 128q86-32 172 0l-14 42q-72-26-144 0z"/><path d="M379 128q86-32 172 0l-14 42q-72-26-144 0z"/></g>
+                      <g class="zone-shape" data-zone-visual="torso"><path d="M106 166q69-25 138 0l-12 142q-57 29-114 0z"/><path d="M396 166q69-25 138 0l-12 142q-57 29-114 0z"/></g>
+                      <g class="zone-shape" data-zone-visual="arms"><path d="M83 171 52 326l35 8 30-156zM267 171l31 155-35 8-30-156z"/><path d="M373 171l-31 155 35 8 30-156zM557 171l31 155-35 8-30-156z"/></g>
+                      <g class="zone-shape" data-zone-visual="hands"><ellipse cx="69" cy="421" rx="24" ry="31"/><ellipse cx="281" cy="421" rx="24" ry="31"/><ellipse cx="359" cy="421" rx="24" ry="31"/><ellipse cx="571" cy="421" rx="24" ry="31"/></g>
+                      <g class="zone-shape" data-zone-visual="back"><path d="M425 173h80v127h-80z"/><circle cx="443" cy="193" r="7"/><circle cx="487" cy="193" r="7"/><circle cx="443" cy="235" r="7"/><circle cx="487" cy="235" r="7"/><circle cx="443" cy="277" r="7"/><circle cx="487" cy="277" r="7"/></g>
+                      <g class="zone-shape" data-zone-visual="legs"><path d="M113 369h46l-7 106-20 145H91l19-183zM191 369h46l3 68 19 183h-41l-20-145z"/><path d="M403 369h46l-7 106-20 145h-41l19-183zM481 369h46l3 68 19 183h-41l-20-145z"/></g>
+                      <g class="figure-marker" data-zone-marker="shoulders"><circle cx="175" cy="139" r="16"/><text x="175" y="144">01</text></g>
+                      <g class="figure-marker" data-zone-marker="torso"><circle cx="175" cy="235" r="16"/><text x="175" y="240">02</text></g>
+                      <g class="figure-marker" data-zone-marker="arms"><circle cx="276" cy="264" r="16"/><text x="276" y="269">03</text></g>
+                      <g class="figure-marker" data-zone-marker="hands"><circle cx="281" cy="421" r="16"/><text x="281" y="426">04</text></g>
+                      <g class="figure-marker" data-zone-marker="back"><circle cx="465" cy="235" r="16"/><text x="465" y="240">05</text></g>
+                      <g class="figure-marker" data-zone-marker="legs"><circle cx="465" cy="477" r="16"/><text x="465" y="482">06</text></g>
+                      <text class="figure-view-label" id="wearableFrontLabel" x="175" y="674" text-anchor="middle">FRONT</text>
+                      <text class="figure-view-label" id="wearableBackLabel" x="465" y="674" text-anchor="middle">BACK</text>
+                    </svg>
+                    <div class="wearable-zone-buttons" id="wearableZoneButtons" aria-label="Wearable feedback regions"></div>
+                  </div>
+                </section>
+
+                <aside class="wearable-zone-detail" aria-live="polite">
+                  <span id="wearableZoneNumber">01 / 06</span>
+                  <p class="panel-label" id="wearableZoneType">PNEUMATIC / PROPRIOCEPTIVE</p>
+                  <h3 id="wearableZoneTitle">Shoulder descent yoke</h3>
+                  <p id="wearableZoneSummary">A slow pressure envelope around the shoulder line makes increasing depth legible without restricting the neck or chest.</p>
+                  <dl>
+                    <div><dt data-wearable-copy="zoneActuatorLabel">ACTUATOR</dt><dd id="wearableZoneActuator">Low-profile pneumatic cells with mechanical pressure relief</dd></div>
+                    <div><dt data-wearable-copy="zoneMappingLabel">SIGNAL MAPPING</dt><dd id="wearableZoneMapping">Depth envelope · habitat transition · ascent release</dd></div>
+                    <div><dt data-wearable-copy="zoneSafetyLabel">DESIGN BOUNDARY</dt><dd id="wearableZoneSafety">No throat contact; slow ramp; immediate passive release on power loss</dd></div>
+                  </dl>
+                </aside>
+              </div>
+            </section>
+
+            <section class="wearable-tab-panel" data-wearable-panel="lab" hidden>
+              <div class="wearable-section-heading lab-heading">
+                <div><p class="panel-label" data-wearable-copy="labKicker">INTERACTIVE FEEDBACK MAPPING</p><h3 data-wearable-copy="labTitle">Explore how environmental information becomes bodily cues</h3></div>
+                <p data-wearable-copy="labIntro">This simulator visualises the intended mapping only. Its percentages are normalized design envelopes, not actuator pressure commands.</p>
+              </div>
+              <div class="wearable-lab-layout">
+                <form class="wearable-lab-controls" id="wearableLabControls">
+                  <label class="wearable-range-control" for="wearableDepthSlider">
+                    <span><b data-wearable-copy="depthInput">DEPTH INPUT</b><output id="wearableDepthOutput">0360 M</output></span>
+                    <input id="wearableDepthSlider" type="range" min="0" max="1120" step="10" value="360" />
+                    <small data-wearable-copy="depthInputHint">Controls the slow shoulder and torso envelope; ascent releases rather than adds pressure.</small>
+                  </label>
+                  <fieldset class="wearable-current-control">
+                    <legend data-wearable-copy="currentInput">CURRENT VECTOR</legend>
+                    <div id="wearableCurrentButtons">
+                      <button type="button" data-current="still" data-wearable-copy="currentStill">STILL</button>
+                      <button class="active" type="button" data-current="port" data-wearable-copy="currentPort">PORT → STARBOARD</button>
+                      <button type="button" data-current="starboard" data-wearable-copy="currentStarboard">STARBOARD → PORT</button>
+                      <button type="button" data-current="upwelling" data-wearable-copy="currentUpwelling">UPWELLING</button>
+                    </div>
+                  </fieldset>
+                  <label class="wearable-range-control" for="wearableResistanceSlider">
+                    <span><b data-wearable-copy="resistanceInput">MOVEMENT EFFORT</b><output id="wearableResistanceOutput">35%</output></span>
+                    <input id="wearableResistanceSlider" type="range" min="0" max="100" step="5" value="35" />
+                    <small data-wearable-copy="resistanceInputHint">Adds bounded counterforce at arm and leg bands only while the user deliberately moves.</small>
+                  </label>
+                  <fieldset class="wearable-event-control">
+                    <legend data-wearable-copy="eventInput">EVENT CUE</legend>
+                    <div id="wearableEventButtons">
+                      <button type="button" data-wearable-event="sonar" data-wearable-copy="eventSonar">SONAR PULSE</button>
+                      <button type="button" data-wearable-event="module" data-wearable-copy="eventModule">MODULE LOCK</button>
+                      <button type="button" data-wearable-event="threshold" data-wearable-copy="eventThreshold">HABITAT THRESHOLD</button>
+                      <button type="button" data-wearable-event="fragile" data-wearable-copy="eventFragile">FRAGILE HABITAT</button>
+                    </div>
+                  </fieldset>
+                  <div class="wearable-lab-actions">
+                    <button class="preview-action" id="wearableDemoButton" type="button" data-wearable-copy="demoStart">RUN 12-SECOND DESCENT DEMO</button>
+                    <button class="preview-action secondary" id="wearableLabConnectButton" type="button" data-wearable-copy="labConnect">CONNECT DEVICE BRIDGE</button>
+                  </div>
+                </form>
+
+                <section class="wearable-live-output" id="wearableLiveOutput" aria-live="polite">
+                  <div class="lab-body-mini" aria-hidden="true">
+                    <div class="lab-head"></div><div class="lab-torso"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="lab-arm left"></div><div class="lab-arm right"></div><div class="lab-leg left"></div><div class="lab-leg right"></div>
+                    <span class="current-arrow">→</span>
+                  </div>
+                  <div class="wearable-output-grid">
+                    <article><span data-wearable-copy="outputDepth">DEPTH ENVELOPE</span><b id="wearableOutputDepth">24%</b><p id="wearableOutputDepthText">Shoulder + lateral torso · slow ramp</p></article>
+                    <article><span data-wearable-copy="outputCurrent">CURRENT TRACE</span><b id="wearableOutputCurrent">PORT → STARBOARD</b><p id="wearableOutputCurrentText">Left-to-right dorsal and limb sequence</p></article>
+                    <article><span data-wearable-copy="outputResistance">RESISTANCE</span><b id="wearableOutputResistance">35%</b><p id="wearableOutputResistanceText">Movement-gated arm + leg counterforce</p></article>
+                    <article><span data-wearable-copy="outputEvent">LAST EVENT</span><b id="wearableOutputEvent">READY</b><p id="wearableOutputEventText">Choose an event to inspect its tactile signature</p></article>
+                  </div>
+                  <p class="wearable-lab-boundary"><b data-wearable-copy="simulationStatusTitle">CURRENT STATUS · DESIGN SIMULATION</b> <span data-wearable-copy="simulationStatusText">This page demonstrates how environmental information could map to bodily feedback. No physical garment is connected or driven.</span></p>
+                </section>
+              </div>
+
+              <div class="feedback-grammar-grid">
+                <article><span>01</span><b data-wearable-copy="grammarAmbientTitle">DEPTH PRESSURE CUE</b><p data-wearable-copy="grammarAmbientText">As the user descends, air cells at the shoulders and sides tighten slowly, making increasing depth feel gradual. They release during ascent.</p></article>
+                <article><span>02</span><b data-wearable-copy="grammarDirectionalTitle">CURRENT DIRECTION CUE</b><p data-wearable-copy="grammarDirectionalText">For a left-to-right current, the left side activates first, followed by the back and right side, so the body can read the flow direction.</p></article>
+                <article><span>03</span><b data-wearable-copy="grammarEventTitle">ACTION CONFIRMATION CUE</b><p data-wearable-copy="grammarEventText">A short pulse in the hand and forearm confirms that a sonar scan, module installation or habitat transition has succeeded.</p></article>
+                <article><span>04</span><b data-wearable-copy="grammarSilenceTitle">FRAGILE-HABITAT CUE</b><p data-wearable-copy="grammarSilenceText">Near coral or other fragile habitat, continuous feedback reduces and a gentle warning remains, prompting slower movement and less disturbance.</p></article>
+              </div>
+            </section>
+
+            <section class="wearable-tab-panel" data-wearable-panel="architecture" hidden>
+              <div class="wearable-section-heading">
+                <div><p class="panel-label" data-wearable-copy="architectureKicker">HOW THE SYSTEM WORKS</p><h3 data-wearable-copy="architectureTitle">From the virtual scene to bodily feedback: five steps</h3></div>
+                <p data-wearable-copy="architectureIntro">For example, when the user descends and meets a left-to-right current, the system converts that scene into limited shoulder pressure and a directional wave across the body.</p>
+              </div>
+              <div class="signal-flow" aria-label="Wearable system signal flow">
+                <article><span>01</span><i>VR</i><b data-wearable-copy="flowExperienceTitle">READ THE VIRTUAL SCENE</b><p data-wearable-copy="flowExperienceText">The webpage identifies the current depth, current direction and user action.</p></article>
+                <em>→</em>
+                <article><span>02</span><i>INFO</i><b data-wearable-copy="flowBridgeTitle">SEND FEEDBACK INFORMATION</b><p data-wearable-copy="flowBridgeText">The webpage sends descriptions such as “deeper”, “current from the left” or “sonar activated”.</p></article>
+                <em>→</em>
+                <article><span>03</span><i>SAFE</i><b data-wearable-copy="flowControllerTitle">CHECK SAFETY AND INTENSITY</b><p data-wearable-copy="flowControllerText">A local controller checks the user’s setting, output limit, connection and emergency stop.</p></article>
+                <em>→</em>
+                <article><span>04</span><i>SUIT</i><b data-wearable-copy="flowGarmentTitle">ACTIVATE THE WEARABLE</b><p data-wearable-copy="flowGarmentText">Air cells, tension bands and vibration nodes create the selected physical cue.</p></article>
+                <em>→</em>
+                <article><span>05</span><i>FEEL</i><b data-wearable-copy="flowBodyTitle">THE USER FEELS THE RESULT</b><p data-wearable-copy="flowBodyText">The user feels limited pressure, current direction, movement resistance or an event reminder.</p></article>
+              </div>
+
+              <div class="architecture-detail-grid">
+                <article>
+                  <p class="panel-label" data-wearable-copy="semanticTitle">WHAT THE WEBPAGE SENDS</p>
+                  <ul><li data-wearable-copy="semanticDepth">Depth envelope: 0–1 normalized</li><li data-wearable-copy="semanticCurrent">Current: direction, speed and duration</li><li data-wearable-copy="semanticMovement">Movement effort: only while tracked movement occurs</li><li data-wearable-copy="semanticEvents">Events: sonar, module, habitat threshold and ecological caution</li></ul>
+                </article>
+                <article>
+                  <p class="panel-label" data-wearable-copy="localTitle">HOW THE DEVICE PROTECTS THE USER</p>
+                  <ul><li data-wearable-copy="localCalibration">Never actuate before fit and range calibration</li><li data-wearable-copy="localRamp">Clamp magnitude and rate of change per zone</li><li data-wearable-copy="localTimeout">Release all mechanical outputs when heartbeat packets stop</li><li data-wearable-copy="localStop">Physical emergency stop overrides browser and headset</li></ul>
+                </article>
+                <article>
+                  <p class="panel-label" data-wearable-copy="dataTitle">WHAT PERSONAL DATA IS NOT COLLECTED</p>
+                  <ul><li data-wearable-copy="dataNoIdentity">No account, identity or biometric profile required</li><li data-wearable-copy="dataSession">Calibration values remain on the local station for the session</li><li data-wearable-copy="dataNoCloud">No body measurements or comfort responses uploaded by default</li><li data-wearable-copy="dataReset">Station reset clears temporary settings between visitors</li></ul>
+                </article>
+              </div>
+            </section>
+
+            <section class="wearable-tab-panel" data-wearable-panel="deployment" hidden>
+              <div class="wearable-section-heading">
+                <div><p class="panel-label" data-wearable-copy="deploymentKicker">CURRENT PROGRESS & SAFETY DESIGN</p><h3 data-wearable-copy="deploymentTitle">What has been completed, what remains, and how users would be protected</h3></div>
+                <p data-wearable-copy="deploymentIntro">The garment must be adjustable, washable, understandable and easy to stop before it can become part of a public experience.</p>
+              </div>
+
+              <div class="designer-ideas-grid">
+                <article><span>01</span><b data-wearable-copy="ideaCalibrationTitle">CALIBRATION HANDSHAKE</b><p data-wearable-copy="ideaCalibrationText">Before descent, each zone gives one gentle sample. Visitors accept, lower or disable it, creating an explicit bodily consent step.</p></article>
+                <article><span>02</span><b data-wearable-copy="ideaCurrentTitle">CURRENT MEMORY</b><p data-wearable-copy="ideaCurrentText">A flow travels across the back in sequence, then fades rather than repeating; direction is remembered without continuous stimulation.</p></article>
+                <article><span>03</span><b data-wearable-copy="ideaBreathingTitle">BREATH-NEUTRAL TORSO</b><p data-wearable-copy="ideaBreathingText">Pressure sits at shoulders and lateral panels, avoids throat and sternum, and never attempts to control or synchronize breathing.</p></article>
+                <article><span>04</span><b data-wearable-copy="ideaQuietTitle">ECOLOGICAL QUIET MODE</b><p data-wearable-copy="ideaQuietText">Entering a fragile habitat softens mechanical feedback and removes celebratory pulses, aligning sensation with careful observation.</p></article>
+                <article><span>05</span><b data-wearable-copy="ideaModularTitle">MODULAR ACCESS</b><p data-wearable-copy="ideaModularText">Vest-only, seated and controller-only routes preserve the same mission for visitors who cannot or prefer not to wear the full system.</p></article>
+                <article><span>06</span><b data-wearable-copy="ideaDockTitle">CURATOR DOCK</b><p data-wearable-copy="ideaDockText">A charging and sanitation dock runs actuator self-tests, identifies failed modules and resets all personal calibration after each session.</p></article>
+              </div>
+
+              <div class="deployment-bottom-grid">
+                <section class="safety-checklist">
+                  <p class="panel-label" data-wearable-copy="safetyTitle">SAFETY FEATURES REQUIRED FOR A PHYSICAL DEVICE</p>
+                  <ul>
+                    <li><i>01</i><span data-wearable-copy="safetyStop">Users can stop the device and remove the garment immediately if they feel uncomfortable.</span></li>
+                    <li><i>02</i><span data-wearable-copy="safetyLimits">The device limits pressure, electrical output and operating time even if the webpage fails.</span></li>
+                    <li><i>03</i><span data-wearable-copy="safetyZones">Users can lower the intensity, turn off individual body regions or choose a seated version.</span></li>
+                    <li><i>04</i><span data-wearable-copy="safetyFit">Different sizes and washable liners are provided, and no component presses on the throat.</span></li>
+                    <li><i>05</i><span data-wearable-copy="safetyTesting">The equipment must pass safety checks and supervised trials before public use.</span></li>
+                  </ul>
+                </section>
+                <section class="implementation-matrix">
+                  <p class="panel-label" data-wearable-copy="matrixTitle">HOW FAR THE PROJECT HAS PROGRESSED</p>
+                  <div><span data-wearable-copy="matrixFeature">PROJECT COMPONENT</span><span data-wearable-copy="matrixStatus">CURRENT STATUS</span><span data-wearable-copy="matrixEvidence">NEXT STEP</span></div>
+                  <p><b data-wearable-copy="matrixBridge">Sending scene information from the webpage</b><em class="done" data-wearable-copy="matrixImplemented">COMPLETED</em><span data-wearable-copy="matrixBridgeEvidence">Connect it to a physical controller for testing</span></p>
+                  <p><b data-wearable-copy="matrixMapping">Deciding what each body region feels</b><em class="specified" data-wearable-copy="matrixSpecified">DESIGNED</em><span data-wearable-copy="matrixMappingEvidence">Build sample modules and compare the feedback</span></p>
+                  <p><b data-wearable-copy="matrixGarment">Building the physical wearable</b><em class="future" data-wearable-copy="matrixFuture">NOT YET BUILT</em><span data-wearable-copy="matrixGarmentEvidence">Fabricate it and complete safety measurements</span></p>
+                  <p><b data-wearable-copy="matrixExperience">Testing whether users find it effective</b><em class="future" data-wearable-copy="matrixNotEvaluated">NOT YET TESTED</em><span data-wearable-copy="matrixExperienceEvidence">Conduct an approved user study in future</span></p>
+                </section>
+              </div>
+
+              <footer class="wearable-boundary-note">
+                <b data-wearable-copy="boundaryTitle">CAPABILITY BOUNDARY</b>
+                <p data-wearable-copy="boundaryText">The proposed equipment would apply real, bounded mechanical forces to simulate selected aspects of underwater pressure and resistance. It would not recreate hydrostatic pressure, buoyancy or continuous fluid dynamics, and this website does not claim that a physical garment has already been built.</p>
+              </footer>
+            </section>
+          </div>
+        </article>
+      </section>
+
+      <section class="ocean-education-screen hidden" id="oceanEducationScreen" role="dialog" aria-modal="true" aria-labelledby="oceanEducationTitle">
+        <article class="ocean-education-shell">
+          <header class="ocean-education-header">
+            <div>
+              <p class="panel-label" data-ocean-copy="kicker">SUPPORTING EDUCATION LAYER / AQUARIUM + SCIENCE CENTRE</p>
+              <h2 id="oceanEducationTitle" data-ocean-copy="title">Two ocean pressures, two different routes to action.</h2>
+              <p data-ocean-copy="intro">Plastic pollution can often be seen; ocean acidification is a chemical change that usually requires monitoring. Both are included as short learning extensions rather than the mission's primary research target.</p>
+            </div>
+            <button class="preview-close" id="oceanEducationClose" type="button" aria-label="Close ocean action guide">×</button>
+          </header>
+
+          <div class="ocean-education-content">
+            <aside class="education-scope-note">
+              <b data-ocean-copy="scopeTitle">PROJECT BOUNDARY</b>
+              <p data-ocean-copy="scopeText">These cards support public ocean literacy and connect the exhibit to practical action. The prototype does not analyse acidification or plastic pollution as its main outcome, and it does not claim that viewing a card produces lasting behaviour change.</p>
+            </aside>
+
+            <div class="ocean-pressure-grid">
+              <section class="ocean-pressure-card plastic-card">
+                <div class="pressure-card-visual plastic-visual" aria-hidden="true">
+                  <span class="plastic-bottle"></span><span class="plastic-bag"></span><i></i><i></i><i></i>
+                </div>
+                <div class="pressure-card-copy">
+                  <p class="panel-label" data-ocean-copy="plasticKicker">VISIBLE PRESSURE / PLASTIC POLLUTION</p>
+                  <h3 data-ocean-copy="plasticTitle">A discarded object can become a long-lived marine hazard.</h3>
+                  <p data-ocean-copy="plasticBody">Bags, bottles, packaging and lost fishing gear can enter waterways and the ocean. Wildlife may become entangled, mistake plastic for food, or encounter smaller fragments as larger items break down.</p>
+                  <div class="learning-chain"><span data-ocean-copy="plasticChainOne">LAND + SEA SOURCES</span><em>→</em><span data-ocean-copy="plasticChainTwo">INGESTION + ENTANGLEMENT</span><em>→</em><span data-ocean-copy="plasticChainThree">ECOSYSTEM PRESSURE</span></div>
+                  <h4 data-ocean-copy="plasticActionTitle">What visitors can do</h4>
+                  <ul class="ocean-action-list">
+                    <li data-ocean-copy="plasticActionOne">Do not litter; sort and dispose of waste correctly.</li>
+                    <li data-ocean-copy="plasticActionTwo">Reduce unnecessary single-use plastics and choose reusable or refillable options.</li>
+                    <li data-ocean-copy="plasticActionThree">Support clean-ups, reuse systems and better collection—not only end-stage recycling.</li>
+                  </ul>
+                  <p class="system-action"><b data-ocean-copy="sharedResponsibility">SHARED RESPONSIBILITY</b><span data-ocean-copy="plasticSystem">Businesses and public institutions also need to reduce avoidable packaging, design for reuse and prevent waste leakage.</span></p>
+                  <a class="education-source" href="https://www.unep.org/interactives/beat-pollution/" target="_blank" rel="noreferrer"><span data-ocean-copy="sourceLabel">LEARN FROM THE SOURCE</span><b>UN Environment Programme</b></a>
+                </div>
+              </section>
+
+              <section class="ocean-pressure-card acidification-card" id="acidificationEducationCard" tabindex="-1">
+                <div class="pressure-card-visual acidification-visual" aria-hidden="true"><span>CO<sub>2</sub></span><em>→</em><b>H<sub>2</sub>O</b><em>→</em><i>pH</i><div class="chemistry-wave"></div></div>
+                <div class="pressure-card-copy">
+                  <p class="panel-label" data-ocean-copy="acidKicker">LESS VISIBLE PRESSURE / OCEAN ACIDIFICATION</p>
+                  <h3 data-ocean-copy="acidTitle">The ocean absorbs carbon dioxide, changing seawater chemistry.</h3>
+                  <p data-ocean-copy="acidBody">Ocean acidification means a gradual decrease in seawater pH, not that the ocean becomes a strong acid. Changing carbonate chemistry can make it harder for some corals, shellfish and plankton to build or maintain calcium-carbonate structures.</p>
+                  <div class="learning-chain"><span data-ocean-copy="acidChainOne">ATMOSPHERIC CO₂</span><em>→</em><span data-ocean-copy="acidChainTwo">SEAWATER CHEMISTRY</span><em>→</em><span data-ocean-copy="acidChainThree">BIOLOGICAL IMPACTS</span></div>
+                  <h4 data-ocean-copy="acidActionTitle">What helps reduce the pressure</h4>
+                  <ul class="ocean-action-list">
+                    <li data-ocean-copy="acidActionOne">Reduce carbon emissions through cleaner energy, efficient buildings and lower-carbon travel.</li>
+                    <li data-ocean-copy="acidActionTwo">Protect seagrass, mangroves and other coastal ecosystems while reducing local pollution.</li>
+                    <li data-ocean-copy="acidActionThree">Support ocean monitoring, science education and policies that reduce emissions.</li>
+                  </ul>
+                  <p class="system-action"><b data-ocean-copy="evidenceNotAppearance">MEASURE, DO NOT GUESS</b><span data-ocean-copy="acidSystem">Acidification cannot be diagnosed from colour or appearance alone; pH and carbonate chemistry require scientific monitoring.</span></p>
+                  <a class="education-source" href="https://oceanacidification.noaa.gov/what-is-ocean-acidification/" target="_blank" rel="noreferrer"><span data-ocean-copy="sourceLabel">LEARN FROM THE SOURCE</span><b>NOAA Ocean Acidification Program</b></a>
+                </div>
+              </section>
+            </div>
+
+            <footer class="education-link-note"><b data-ocean-copy="linkTitle">EXHIBIT CONNECTION</b><p data-ocean-copy="linkText">In Explorer mode, visible plastic becomes an optional, untimed collection activity with prevention messages and a clearly labelled venue-reward demo. Acidification remains a monitoring explanation rather than a dramatic colour effect.</p></footer>
+          </div>
+        </article>
+      </section>
+
+      <section class="species-card-screen hidden" id="speciesCardScreen" role="dialog" aria-modal="true" aria-labelledby="speciesCardTitle">
+        <article class="species-card-shell">
+          <header class="species-card-header">
+            <div>
+              <p class="panel-label" id="speciesCardKicker">SCANNED SPECIES DOSSIER / 01</p>
+              <h2 id="speciesCardTitle">Whale shark</h2>
+              <em id="speciesScientificName">Rhincodon typus</em>
+            </div>
+            <button class="preview-close" id="speciesCardClose" type="button" aria-label="Close species dossier">×</button>
+          </header>
+          <div class="species-card-body">
+            <div class="species-visual" id="speciesVisual" data-species="sunlit" aria-hidden="true">
+              <div class="specimen-ring"><i></i><i></i><i></i></div>
+              <span class="specimen-silhouette">◁◉</span>
+              <p id="speciesScanStamp">VISUAL + SONAR RECORD</p>
+            </div>
+            <div class="species-facts">
+              <div class="species-fact-grid">
+                <p><span id="speciesDepthLabel">OBSERVED DEPTH</span><b id="speciesDepth">0–200 m exhibit layer</b></p>
+                <p><span id="speciesSizeLabel">SCALE</span><b id="speciesSize">Up to about 12.2 m</b></p>
+                <p><span id="speciesDietLabel">DIET / ROLE</span><b id="speciesDiet">Filter-feeds on plankton</b></p>
+                <p><span id="speciesStatusLabel">CONSERVATION</span><b id="speciesStatus">Endangered · decreasing</b></p>
+              </div>
+              <section class="species-interpretation">
+                <p><span id="speciesAdaptationLabel">ADAPTATION</span><b id="speciesAdaptation"></b></p>
+                <p><span id="speciesEvidenceLabel">HOW WE KNOW</span><b id="speciesEvidence"></b></p>
+              </section>
+              <a class="species-source" id="speciesSource" href="#" target="_blank" rel="noreferrer">
+                <span id="speciesSourceLabel">CURATORIAL SOURCE</span>
+                <b id="speciesSourceName">NOAA Fisheries</b>
+                <small id="speciesSourceNote">Opens the source used for this interpretation.</small>
+              </a>
+            </div>
+          </div>
+          <nav class="species-card-nav" id="speciesCardNav" aria-label="Species dossier navigation"></nav>
+        </article>
+      </section>
+
+      <section class="choice-panel panel hidden" id="choicePanel" aria-labelledby="choiceTitle">
+        <p class="panel-label" id="choiceTag">深海观察决策</p>
+        <h2 id="choiceTitle">监测信标已成为脆弱栖地的一部分。</h2>
+        <p id="choiceBody">它的数据可以帮助研究人员了解海底变化；但取走它，可能会扰动依附、聚集于此的生命。</p>
+        <div class="choice-actions">
+          <button type="button" class="choice-button" data-choice="record">
+            <span>01</span> <b id="choiceRecord">记录现场，保留信标</b>
+          </button>
+          <button type="button" class="choice-button" data-choice="recover">
+            <span>02</span> <b id="choiceRecover">回收信标，开始返航</b>
+          </button>
+        </div>
+      </section>
+
+      <section class="start-screen" id="startScreen" aria-labelledby="startTitle">
+        <div class="start-card">
+          <p class="eyebrow">海洋馆 · 科技馆 · 科普课程数字体验方案</p>
+          <h2 id="startTitle">进入深海观察艇，完成一次生态记录任务。</h2>
+          <p>
+            你将担任深海观察员，追踪一枚失联监测信标。安装潜航器模块、下潜、声呐扫描并记录生物；你的最终决定会改变返程时看到的生态现场。
+          </p>
+          <div class="start-setup">
+          <section class="mode-picker" aria-labelledby="modePickerLabel">
+            <p class="panel-label" id="modePickerLabel">CHOOSE EXPERIENCE MODE</p>
+            <div class="mode-options">
+              <button class="mode-option" data-mode="explorer" type="button">
+                <span>01</span><b id="explorerModeTitle">EXPLORER / FAMILY</b><small id="explorerModeDescription">Larger guidance, simpler terms and gentler motion.</small>
+              </button>
+              <button class="mode-option selected" data-mode="research" type="button">
+                <span>02</span><b id="researchModeTitle">RESEARCH / SCIENCE</b><small id="researchModeDescription">Full instrument labels, evidence and ecological context.</small>
+              </button>
+            </div>
+          </section>
+          <div class="start-grid">
+            <p><b>W / ↓</b><span>控制下潜</span></p>
+            <p><b>S / ↑</b><span>控制上浮</span></p>
+            <p><b>SPACE</b><span>声呐扫描</span></p>
+            <p><b>拖拽 / 点击</b><span>安装观察模块</span></p>
+          </div>
+          </div>
+          <div class="vr-brief">
+            <span>面向 VR 转译的可玩原型</span>
+            <p>当前桌面版完整呈现任务流程；未来头显版可将模块安装映射为手柄／手势抓取，将声呐映射为扳机操作，并加入空间音频与短促触觉反馈。</p>
+          </div>
+          <div class="start-actions">
+            <button id="startButton" class="primary-button" type="button">开始观察任务 <span>→</span></button>
+            <button id="previewOpenButton" class="preview-open-button" type="button">VR DESKTOP PREVIEW <span>◎</span></button>
+            <button id="wearableSystemOpenButton" class="preview-open-button wearable-open-button" type="button">EXPLORE WEARABLE SYSTEM <span>⌁</span></button>
+            <button id="oceanEducationOpenButton" class="preview-open-button ocean-education-open-button" type="button">OCEAN ACTION GUIDE <span>≈</span></button>
+          </div>
+          <p class="consent-note">本原型通过画面、声音和可选震动提示模拟深海观察体验，不模拟真实水压。</p>
+        </div>
+      </section>
+
+      <section class="summary-screen hidden" id="summaryScreen" aria-labelledby="summaryTitle">
+        <div class="summary-card">
+          <p class="eyebrow" id="summaryTag">返航完成 / 本次观察报告</p>
+          <h2 id="summaryTitle">你带回了一份记录，而不是一件战利品。</h2>
+          <p id="summaryText"></p>
+          <div class="summary-data">
+            <p><span id="summaryDepthLabel">最大深度</span><b id="summaryDepth">0000 M</b></p>
+            <p><span id="summaryScansLabel">声呐扫描</span><b id="summaryScans">00</b></p>
+            <p><span id="summarySpeciesLabel">生境记录</span><b id="summarySpecies">00</b></p>
+            <p><span id="summaryChoiceLabel">本次决定</span><b id="summaryChoice">尚未决定</b></p>
+          </div>
+          <section class="cleanup-summary hidden" id="cleanupSummary" aria-labelledby="summaryCleanupTitle">
+            <div>
+              <p class="panel-label" id="summaryCleanupTitle">PLASTIC PATROL / EXPLORER RESULT</p>
+              <strong id="summaryCleanupScore">000 POINTS · 00 / 08 ITEMS</strong>
+              <p id="summaryCleanupMessage">Collect drifting plastic to connect observation with responsible action.</p>
+            </div>
+            <div class="cleanup-reward-card" id="cleanupRewardCard">
+              <span id="cleanupRewardStatus">REWARD DEMO LOCKED</span>
+              <b id="cleanupRewardCode">DEMO —</b>
+              <small id="cleanupRewardNote">A souvenir can only be offered if a participating venue enables and verifies the programme.</small>
+            </div>
+          </section>
+          <p class="report-id"><span id="summaryMissionIdLabel">ANONYMOUS MISSION ID</span><b id="summaryMissionId">AD-000000</b></p>
+          <p class="reflection" id="summaryReflection">当一片环境足够接近，我们才更容易理解：观察、使用与打扰之间，始终需要做出选择。</p>
+          <div class="summary-actions">
+            <button id="saveReportButton" class="primary-button report-button" type="button"><b id="saveReportLabel">SAVE FIELD REPORT</b> <span>↓</span></button>
+            <button id="restartButton" class="primary-button secondary-primary" type="button"><b id="restartLabel">再次执行任务</b> <span>↻</span></button>
+            <button id="oceanEducationSummaryButton" class="primary-button secondary-primary" type="button"><b>OCEAN ACTION GUIDE</b> <span>≈</span></button>
+          </div>
+          <p class="report-privacy" id="reportPrivacy">Generated locally as a PNG. No personal data is stored.</p>
+        </div>
+      </section>
+    </main>
+    <script src="app.js?v=20260820-1"></script>
+  </body>
+</html>
