@@ -1,12 +1,19 @@
-# Abyssal Descent: Field Stack
+# Abyssal Descent: Interactive Deep-Sea Exploration Prototype
 
-An original playable vertical slice for a proposed VR deep-sea ecology exploration game in ocean-museum, science-centre and public-science education settings. The desktop browser version demonstrates the complete mission flow before a headset build: install submersible modules, descend, scan, observe life, make an ecological decision and return with a field report. It takes inspiration from the *interaction principle* of card-stacking survival games—combining small systems to create consequences—without using assets, characters, rules, or content from any existing game.
+**Abyssal Descent** is a browser-based deep-sea exploration experience designed for aquariums, science centres and public learning. Visitors travel through four ocean-depth zones, use sonar to record marine life, and make a final choice about whether to leave or recover a monitoring beacon. The project explores how a digital experience can make ocean science and environmental responsibility something visitors actively take part in, rather than information they only read on a screen.
 
-## Open
+This repository contains the playable prototype and its supporting design notes. The browser version presents the complete mission journey. The VR and wearable ideas show how the experience might develop later; they are not presented as finished or participant-tested systems.
 
-Open `index.html` directly for the complete desktop mission; no remote dependency is required and the original canyon artwork is bundled under `assets/`. For WebXR or Web Serial, serve the folder through `localhost` during development or HTTPS for deployment, then open it in a compatible browser.
+- **Live prototype:** [https://abyssal-descent-vr.netlify.app/](https://abyssal-descent-vr.netlify.app/)
+- **Source code and documentation:** this repository
 
-## Play
+## Try the prototype
+
+For the simplest route, open the live prototype above. The downloaded version can also be run by opening `index.html`; its main artwork is stored locally in `assets/`, so the desktop mission does not rely on a remote service. WebXR and optional device connection features need a compatible browser and a secure `https://` or local development address.
+
+## How the experience works
+
+### Core mission and controls
 
 - `W` or `Down Arrow`: descend
 - `S` or `Up Arrow`: ascend
@@ -26,28 +33,32 @@ Open `index.html` directly for the complete desktop mission; no remote dependenc
 - `Explorer / Family` mode enlarges guidance, simplifies pressure/orientation terminology and shows one primary adaptation explanation. `Research / Science` mode retains the full instrument language, scientific-method explanation and ecological context. The mission rules do not change between modes.
 - Each habitat unlocks one representative **species dossier**. A first sonar scan in that habitat marks the dossier as sonar-confirmed. Each bilingual card separates observed depth, scale, diet/role, conservation wording, adaptation, evidence method and a direct curatorial source.
 - The return summary can be saved locally as a 1600×1000 PNG field report with an anonymous mission ID, depth, scans, habitat records, decision, mode and four-zone species route. No personal data is requested or stored.
-- `VR desktop preview`: opens a first-person headset-mirror demonstration for presentations without a connected headset. Pointer movement shifts the view, the depth slider moves through all four habitats, and the sonar control produces a visible/audio echo. It is intentionally labelled as a monocular desktop preview, not stereoscopic VR.
-- `Enter VR`: on a compatible headset browser served through HTTPS or localhost, requests an `immersive-vr` session and renders a stereoscopic, head-tracked procedural water field. Controller select maps to sonar, thumbstick input maps to descent/ascent, and supported controller actuators receive brief optional pulses. The production headset plan remains in [`VR_BUILD_BRIEF.md`](VR_BUILD_BRIEF.md).
-- `Wearable link`: opens an optional Web Serial bridge and sends newline-delimited JSON containing depth, **simulated** pressure, habitat, orientation and discrete events. The protocol is documented in [`DEVICE_BRIDGE_PROTOCOL.md`](DEVICE_BRIDGE_PROTOCOL.md).
-- `Wearable system`: opens a bilingual design specification inside the website. It includes a selectable six-zone body map, an interactive depth/current/resistance simulator, the web-to-garment signal architecture, device-local safety rules, a deployment evidence matrix and six additional product-design concepts. The page explicitly distinguishes the implemented digital control layer from the specified but unbuilt garment.
+### Optional demonstrations
+
+- `VR desktop preview` offers a first-person view for presentations without requiring a headset. Visitors can look around, move through the four habitats and trigger sonar.
+- `Enter VR` opens the experimental headset route on compatible equipment. The planned direction for a fuller version is described in [`VR_BUILD_BRIEF.md`](VR_BUILD_BRIEF.md).
+- `Wearable link` demonstrates how the browser could pass selected journey events to a future physical device. Technical details are kept separately in [`DEVICE_BRIDGE_PROTOCOL.md`](DEVICE_BRIDGE_PROTOCOL.md).
+- `Wearable system` opens a bilingual concept page showing where future bodily feedback might be placed and how visitors could adjust or disable it. The page clearly separates the working website from the unbuilt garment proposal.
 
 To reach the ending, wire the sonar, descend to the exploration zone, make three sonar scans, reach the beacon in the deep zone, choose an action, and return to the surface.
 
-## Application context
+The card-stacking interaction was inspired by the general idea of combining small systems to produce consequences. No assets, characters, rules or content from an existing game are used.
 
-The primary service context is an **aquarium main-exhibit journey**: the visitor walks from a bright entrance zone into progressively darker physical spaces while a VR headset or desktop station carries the same descent forward. A science-centre installation and a 15–20 minute public-science lesson use the same core game in different delivery formats. The game does not claim to replace marine science education; it gives museum visitors and learners an active way to encounter deep-sea ecology, environmental limits and the consequences of extraction.
+## Where it could be used
+
+The main setting imagined for the project is an **aquarium visit**. A visitor could move from a bright entrance into darker exhibition spaces while a desktop station or headset continues the same journey underwater. The same core experience could also support a science-centre display or a short public-science lesson. It is not intended to replace marine-science teaching; it offers another way for visitors to encounter deep-sea ecology, environmental limits and the consequences of extraction.
 
 The content model takes large public aquariums as a curatorial reference rather than copying a particular attraction. It distinguishes a familiar exhibition animal from a natural fixed-depth claim: large surface animals appear as an entry-scale encounter, while the later zones use scientifically appropriate light boundaries and more cautious acoustic or silhouette encounters. The proposed physical/VR/lesson handoff is documented in [`EXHIBIT_DEPLOYMENT.md`](EXHIBIT_DEPLOYMENT.md).
 
-The live interface now names each of the four aquarium stops, tracks route progress, and pairs the species list with two interpretive layers: **adaptation** and **how we know**. This converts animal names into ecological and scientific-method content without claiming measured learning outcomes.
+The live interface names four aquarium stops, tracks the journey and gives each species two extra layers: **adaptation** and **how we know**. This helps visitors move from recognising an animal to asking how it survives and how researchers study it. Any change in learning would need to be evaluated separately.
 
-The **Ocean Action** guide adds two supporting public-education links without changing the prototype's primary research target. Plastic fragments appear as a visible observation prompt during the descent, while ocean acidification is explained as an invisible change in seawater chemistry that requires monitoring rather than a dramatic colour effect. The bilingual guide combines individual actions with institutional responsibility and links directly to UNEP and NOAA sources; it does not claim that viewing the material produces lasting behaviour change.
+The **Ocean Action** guide connects the journey with two real environmental issues. Plastic fragments are visible during the descent, while ocean acidification is introduced as a less visible change in seawater chemistry. The bilingual page combines individual actions with the responsibilities of public organisations and links to UNEP and NOAA for further reading.
 
-In **Explorer / Family** mode, the visible plastic prompt becomes an optional, untimed **Plastic Patrol** activity. Eight keyboard- and pointer-accessible items appear at different depths; collecting them produces item-specific prevention messages and a maximum of 150 points. Reaching 80 points unlocks a clearly labelled demonstration voucher in the local mission summary. It is not a real entitlement: a souvenir can only be offered if a participating aquarium or science centre formally enables and verifies the programme.
+In **Explorer / Family** mode, the visible plastic prompt becomes an optional, untimed **Plastic Patrol** activity. Eight items appear at different depths; each one adds a short prevention message and contributes to a maximum of 150 points. Reaching 80 points unlocks a demonstration voucher in the mission summary. A real souvenir scheme would only be possible if a participating aquarium or science centre chose to run and verify it.
 
-The representative dossier sources are deliberately visible inside the interface: [NOAA Fisheries whale-shark identification](https://www.fisheries.noaa.gov/new-england-mid-atlantic/atlantic-highly-migratory-species/shark-identification-cooperative-shark-0), [WHOI Ocean Twilight Zone lanternfishes](https://twilightzone.whoi.edu/explore-the-otz/creature-features/lanternfishes/), [MBARI vampire squid](https://www.mbari.org/animal/vampire-squid/) and [MBARI deep-sea anglerfish](https://www.mbari.org/animal/deep-sea-anglerfish/). Family- or order-level profiles explicitly state that conservation status varies by species; the prototype does not invent a single category for an entire group.
+Sources remain visible inside the species cards, including [NOAA Fisheries whale-shark identification](https://www.fisheries.noaa.gov/new-england-mid-atlantic/atlantic-highly-migratory-species/shark-identification-cooperative-shark-0), [WHOI Ocean Twilight Zone lanternfishes](https://twilightzone.whoi.edu/explore-the-otz/creature-features/lanternfishes/), [MBARI vampire squid](https://www.mbari.org/animal/vampire-squid/) and [MBARI deep-sea anglerfish](https://www.mbari.org/animal/deep-sea-anglerfish/). Where a card describes a whole family rather than one species, it also explains that conservation status can differ within that group.
 
-## Depth habitats and languages
+## Ocean zones and languages
 
 The exhibit uses four playable depth habitats rather than one generic “underwater” scene:
 
@@ -56,9 +67,9 @@ The exhibit uses four playable depth habitats rather than one generic “underwa
 - **Lower twilight-zone / deep-listening exhibit segment (600–1000m):** vampire squid and bioluminescent life, with a brief sperm-whale acoustic contact; sparse bioluminescence and a lower-frequency vessel sound. This remains part of the standard 200–1000m mesopelagic or twilight zone.
 - **Midnight-zone exhibit segment (1000–1120m):** anglerfish, a deep-water shark sonar trace and a giant-squid silhouette; no surface sunlight and sonar-led navigation. The standard midnight or bathypelagic zone continues to roughly 4000m; the prototype displays only its uppermost 120m.
 
-This is an interpretive game environment, not a claim that every species occupies one fixed line of depth or occurs together in a tank. The light-boundary logic follows [NOAA’s ocean-zone explanation](https://oceanservice.noaa.gov/facts/light_travel.html); the vampire squid’s deep-water adaptation is informed by [NOAA Ocean Service](https://oceanservice.noaa.gov/facts/vampire-squid-fish.html); and the sperm-whale acoustic contact reflects NOAA Fisheries’ account of routine deep dives. English is the default interface, with Simplified Chinese available from the selector. The copy model is isolated from game logic so curator-approved Japanese, Spanish, Arabic or other language packs can be added without rebuilding the systems.
+The animals are used as representative encounters rather than suggesting that every species lives at one fixed depth or would appear together in a tank. The light boundaries follow [NOAA’s ocean-zone explanation](https://oceanservice.noaa.gov/facts/light_travel.html); the vampire squid material is informed by [NOAA Ocean Service](https://oceanservice.noaa.gov/facts/vampire-squid-fish.html); and the sperm-whale sound encounter reflects NOAA Fisheries' account of routine deep dives. English is the default interface, and Simplified Chinese can be selected. Other languages could be added later without changing the main journey.
 
-## Thesis connection
+## Connection to the dissertation
 
 The prototype translates the existing seven-stage sensory design into a playable vertical slice:
 
@@ -70,12 +81,14 @@ The prototype translates the existing seven-stage sensory design into a playable
 6. Return and reorientation
 7. Decompression and critical reflection
 
-## Sensory design translation
+## How the sensory design is expressed
 
 - **Visual:** an original cinematic canyon plate, depth-based light loss, particles, reef silhouettes, observed animal schools, bioluminescent life and sonar rings.
-- **Auditory:** a depth-filtered drone, current noise and action-linked sonar tones generated locally through the Web Audio API.
-- **Tactile cue:** browsers that support the Vibration API and compatible XR controller actuators receive brief, player-initiated pulses for stacking, sonar and habitat transitions; it never runs continuously and is softened by reduced-intensity mode.
+- **Auditory:** ambient sound, current noise and sonar tones change with depth and action.
+- **Tactile cue:** compatible browsers or controllers can provide brief optional pulses for module placement, sonar and habitat transitions. These cues are softened by reduced-intensity mode.
 - **Body and control:** movement has resistance and orientation effects, but players retain a reduced-intensity mode and an immediate end-session control.
 - **Critical environmental reflection:** the final choice and session record treat habitat disturbance as a consequence, rather than a reward-state to optimise.
 
-The WebXR path is an experimental stereoscopic vertical slice, not a full engine-based headset production. The current executable prototype does not apply physical pressure or water resistance. The proposed garment would use bounded pneumatic, tension, resistance and vibrotactile cues to simulate selected underwater sensations, but it has not been fabricated or tested. Every serial packet remains semantic rather than a raw actuator command and explicitly includes `pressureIsPhysical: false` or `actuatorCommand: false`.
+### Optional future extensions
+
+The website includes an experimental headset route and a concept for wearable feedback. These are included to show how the experience might develop, not as finished systems. The current prototype does not apply physical pressure or water resistance, and the proposed garment has not been fabricated or tested. Readers who want the implementation detail can refer to [`VR_BUILD_BRIEF.md`](VR_BUILD_BRIEF.md), [`WEARABLE_SYSTEM_SPEC.md`](WEARABLE_SYSTEM_SPEC.md) and [`DEVICE_BRIDGE_PROTOCOL.md`](DEVICE_BRIDGE_PROTOCOL.md).

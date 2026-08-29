@@ -1,8 +1,8 @@
-# Abyssal Descent — VR build brief
+# Abyssal Descent — Developing the Prototype for a VR Headset
 
-The browser version is a playable **vertical slice**: it proves the mission loop, the environmental feedback, the safety controls, and the visual language. It is not presented as a finished headset application.
+The present browser version lets visitors complete the full journey from descent to return. It shows the intended interaction, atmosphere, environmental decision and user controls, but it is not a finished headset application. This document sets out what a later VR version could retain or develop.
 
-## VR game target
+## Intended visitor experience
 
 The full game should be a first-person deep-sea exploration mission, not a passive gallery:
 
@@ -13,7 +13,9 @@ The full game should be a first-person deep-sea exploration mission, not a passi
 
 The browser controls map directly to that loop: keyboard descent becomes a vehicle throttle, `Space` becomes a controller trigger, card drag becomes a tracked hand grab, and `Shift` calibration becomes a controller hold or gaze-centre action.
 
-## Recommended production stack
+## Possible production route (technical reference)
+
+The table below is a planning note for a future build, not a list of technologies already used in the submitted prototype.
 
 | Layer | Production choice | Purpose |
 | --- | --- | --- |
@@ -24,7 +26,7 @@ The browser controls map directly to that loop: keyboard descent becomes a vehic
 | Haptics | Controller vibration in the executable prototype; proposed modular garment only after fabrication and safety testing | Short event cues plus bounded, gradual pressure/current/resistance mappings |
 | Comfort | Snap-turn option, vignette while moving, seated mode, pause/exit controls | Prevents “immersion” from overriding player agency |
 
-## What turns it into a real game
+## What a fuller version could add
 
 - A 10–15 minute repeatable mission loop with three routes and variable current conditions.
 - A living field log: observations unlock route knowledge, not simply points.
@@ -32,11 +34,11 @@ The browser controls map directly to that loop: keyboard descent becomes a vehic
 - Persistent decision records: each return changes the reef record, so environmental care has visible consequences.
 - A small but complete playable space: surface dock, midwater corridor, canyon habitat, and return route.
 
-## Verification evidence for the thesis (no participant study)
+## What the present project can evidence
 
-This project does not claim evaluated learning or presence outcomes. Evidence can be assembled without participant research through a requirements-to-feature traceability table, repeatable scenario walkthroughs, functional test records, accessibility and comfort heuristics, bilingual-content checks, scientific-source mapping, device-protocol logs, and a reflective design-iteration record. Reduced-intensity, pause and exit controls remain available in every mode.
+The present evidence shows what was designed, implemented and checked. It includes repeatable walkthroughs, functional-test records, bilingual-content checks, scientific-source mapping and a record of design decisions. These materials do not establish learning, presence or comfort outcomes, which would require participant research. Reduced-intensity, pause and exit controls remain available in every mode.
 
-## Honest capability boundary
+## What has and has not been built
 
 The current website can request an immersive WebXR session and render a small stereoscopic, head-tracked procedural water field. It maps controller select to sonar, thumbstick input to vertical movement and supported controller actuators to brief haptic cues. It also presents a detailed full-body wearable specification and sends semantic state through Web Serial, but it does not claim that the garment has been fabricated or physically validated. The proposed system would apply bounded mechanical forces to simulate selected pressure, current and resistance sensations; it would not reproduce hydrostatic pressure, buoyancy or continuous fluid dynamics. This remains an experimental browser vertical slice; the higher-fidelity production target is still the engine-based OpenXR build above. WebXR and Web Serial require HTTPS or localhost in compatible browsers.
 

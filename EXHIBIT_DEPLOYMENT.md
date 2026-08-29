@@ -1,12 +1,12 @@
-# Exhibit Deployment Route
+# Possible Museum and Learning Uses
 
-## Product position
+## Where the experience could fit
 
-**Abyssal Descent** is designed first as an aquarium-based, embodied deep-sea ecology game. It can then be adapted for a science-centre gallery or a public-science lesson without changing the central mission: notice a habitat, use sonar deliberately, make an environmental decision, and carry an observation record out of the experience.
+**Abyssal Descent** was developed with an aquarium or science-centre audience in mind. Its central journey is simple: notice a habitat, use sonar deliberately, make an environmental decision, and leave with a record of what was observed. The same journey could be presented as an individual browser experience, part of an exhibition route or a short facilitated lesson.
 
 It is not a one-to-one simulation of any named aquarium or a claim that exhibition animals naturally occupy a single fixed depth together. Large aquariums provide the familiar animal reference; the virtual descent provides the depth, light, sound and ecological framing that a physical display alone cannot show.
 
-## Aquarium main-exhibit route
+## Example aquarium route
 
 | Physical stop | Virtual depth / animal community | Embodied and sensory cue | Visitor action |
 | --- | --- | --- | --- |
@@ -17,7 +17,7 @@ It is not a one-to-one simulation of any named aquarium or a claim that exhibiti
 
 The live prototype now displays these four stops as an exhibit-route indicator and changes the adaptation and research-evidence dossier with depth. A compatible headset browser can enter an experimental WebXR water field; room-scale trigger zones or an attendant-led route remain deployment work. The prototype intentionally does **not** claim to create real water pressure and uses only bounded, opt-in controller or connected-device cues.
 
-## Science-centre adaptation
+## Adapting it for a science centre
 
 Place the same game beside a small “How do we know?” station:
 
@@ -26,14 +26,14 @@ Place the same game beside a small “How do we know?” station:
 - The final field log can appear on a shared screen as an anonymised example of ecological observation, not a score leaderboard.
 - Families can choose an Explorer mode with larger guidance and simpler terminology, while school groups or science-centre visitors can use Research mode with full instrument and evidence labels. Both retain the same ecological decision rather than separating visitors into easier and harder scores.
 - A locally generated PNG field report gives the visitor a take-away record without requiring an account, name, email address or cloud database. The anonymous mission ID is a session label, not a persistent visitor identifier.
-- Explorer mode includes an optional, untimed Plastic Patrol: eight items appear across the descent, item-specific prevention messages follow each collection, and 80 of 150 available points unlocks a **demonstration** venue voucher. The current code is not a redemption system and creates no real entitlement. A participating venue would need to define stock, age/accessibility parity, staff verification, one-session redemption limits, expiry and an offline fallback before advertising a souvenir.
-- A production reward service should validate a short-lived signed token at the staffed redemption point without collecting a child's name, email or account. The public webpage must not decide reward eligibility by itself, and families who cannot or prefer not to play the collection activity should have an equivalent non-digital route to the same educational material and venue benefit.
-- The current collection activity is implemented as a desktop pointer/keyboard layer. A headset build would need controller-ray or tracked-hand selection, reachable target placement and seated/one-handed alternatives before it could be described as the same accessible activity in VR.
-- Curators can update the four representative dossier objects and their source links without changing the movement, sonar or module-installation systems. A production deployment would move those objects to a curator-reviewed content file or CMS; the current prototype keeps them local for reliability.
+- Explorer mode includes an optional, untimed Plastic Patrol. Eight items appear during the descent, each collection is followed by a prevention message, and 80 of 150 available points unlocks a **demonstration** venue voucher. If a venue later offered a real souvenir, it would need clear rules for stock, staff verification, expiry and equal access.
+- A real reward scheme should not require a child's name, email address or account. Families who cannot or prefer not to play the collection activity should still have access to the same educational material and an equivalent venue benefit.
+- The present activity works with a mouse or keyboard. A headset version would need reachable targets and seated, one-handed and controller-based options before it could offer the same level of access.
+- Curators can update the four species profiles and source links without changing the central journey. For a public installation, this material should go through a simple review process before it is published.
 
 This changes the emphasis from animal encounter to scientific method while retaining the same game loop.
 
-## Public-science class adaptation (15–20 minutes)
+## Using it in a short public-science lesson (15–20 minutes)
 
 1. **Before play, 3 minutes:** introduce the four light zones and ask learners what information disappears when light disappears.
 2. **Play, 8–10 minutes:** pairs take turns navigating, scanning and making the final decision.
@@ -42,12 +42,12 @@ This changes the emphasis from animal encounter to scientific method while retai
 
 This is a reusable facilitation plan, not a claim of evaluated learning outcomes. A future approved study could test learning or visitor experience separately.
 
-## Content and language governance
+## Language and content choices
 
-- English is the default public-facing interface; Simplified Chinese is built in for the current prototype.
-- Add Japanese, Spanish, Arabic or other public languages through curator-approved translation packs. Species names, safety wording and interpretive claims require expert review rather than automatic machine translation.
-- Curatorial reference does not mean copying exhibits, trademarks, photography, animal husbandry information or proprietary visitor routes from an aquarium.
+- English is the default interface, and the current prototype also includes Simplified Chinese.
+- Other languages could be added later. Species names, safety wording and scientific explanations should be checked by a curator or subject specialist instead of relying only on automatic translation.
+- Aquariums provide useful inspiration for how visitors encounter marine life, but the project does not copy a particular institution's exhibits, trademarks, photography or visitor route.
 
-## Reference logic
+## Scientific framing
 
 The sunlight/twilight/midnight division follows NOAA’s light-zone explanation. The vampire squid and sperm-whale sound encounter are deliberate deep-water examples, while the whale shark and manta ray are used as recognisable entry-scale animals rather than evidence that all listed animals share the same enclosure. The product documentation should retain source links when prepared for public deployment.
